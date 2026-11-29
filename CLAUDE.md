@@ -172,7 +172,9 @@ subtly wrong in ways the UI would accept. Run `npm run verify` after touching it
   mastering is undone; the tab updates live because `mastered` flows from App.
   Remember mastering is a **manual retire switch**, not an SRS state:
   `getDailyChords()` stops scheduling a mastered chord, but quizzes still use it.
-- **Settings** ⚙️ — `ProgressBackup`, build stamp, update button.
+- **Settings** ⚙️ — ☕ banner, text size, `ProgressBackup`, How this works,
+  About (build stamp, Update). The transposer in `ChordDetail` is the shared
+  `KeyPicker`.
 
 ## The keyboard and the scroll container
 
@@ -196,6 +198,12 @@ tab (the one screen with a long form) is where both bite:
 `innerHeight` and `dvh` both keep reporting the full screen. Measure with it,
 and re-measure on its `resize` — a measurement taken at `focusin` still sees the
 pre-keyboard viewport, since the keyboard animates in.
+
+With **Large text** the scroller is CSS-zoomed (`fw-zoom`), and engines
+disagree on whether `scrollTop` counts screen pixels or the zoomed element's
+own — in Chromium +100 moves the field 115px. `scrollByScreen()` scrolls,
+measures how far the field really moved, and corrects, so it is right either
+way. Over-padding by the zoom factor is harmless and left alone.
 
 ## Audio
 

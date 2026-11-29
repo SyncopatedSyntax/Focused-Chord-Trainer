@@ -178,8 +178,19 @@ export default function App() {
       const visibleTop = vv ? vv.offsetTop : 0;
       const visibleBottom = visibleTop + (vv ? vv.height : window.innerHeight);
       const M = 16; // breathing room, so the field isn't flush against the keyboard
-      if (r.bottom > visibleBottom - M) scroller.scrollTop += r.bottom - visibleBottom + M;
-      else if (r.top < visibleTop + M) scroller.scrollTop -= visibleTop + M - r.top;
+      if (r.bottom > visibleBottom - M) scrollByScreen(scroller, el, r.bottom - visibleBottom + M);
+      else if (r.top < visibleTop + M) scrollByScreen(scroller, el, -(visibleTop + M - r.top));
+    };
+
+    // Scroll the field by `px` screen pixels. With Large text the scroller is
+    // CSS-zoomed, and engines disagree on whether scrollTop counts screen
+    // pixels or the zoomed element's own (Chromium: own, so +100 moves 115).
+    // So scroll, measure how far the field actually moved, and correct.
+    const scrollByScreen = (scroller, el, px) => {
+      const top0 = el.getBoundingClientRect().top;
+      scroller.scrollTop += px;
+      const moved = top0 - el.getBoundingClientRect().top;
+      if (moved && Math.abs(moved - px) > 1) scroller.scrollTop += px * (px / moved) - px;
     };
 
     // The keyboard animates in, so an immediate measurement would still see the
@@ -257,7 +268,7 @@ export default function App() {
 
       <TabBar toolKey="focus" accent={ACCENT} tabs={TABS} active={tab} onChange={goTab} />
 
-      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'none' }}>
+      <div ref={scrollRef} className="fw-zoom" style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'none' }}>
         <div style={{ paddingBottom: 'max(32px,env(safe-area-inset-bottom))' }}>
           {dropped > 0 && !hidDropped && (
             <div style={{ margin: '12px', padding: '9px 12px', background: '#ff636318', border: '1px solid #ff636344', borderRadius: '9px', fontSize: '11px', color: '#ffb3b3', display: 'flex', alignItems: 'center', gap: '10px' }}>

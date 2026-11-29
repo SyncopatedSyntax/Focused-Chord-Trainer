@@ -9,6 +9,7 @@ import ChordDiagram from './ChordDiagram.jsx';
 import PlayButtons from './PlayButtons.jsx';
 import { CATS, DC, DEG_HINT, NOTE_NAMES } from '../data/theory.js';
 import { getRootNote, getValidTransposeRoots, transposeVoicing } from '../lib/voicing.js';
+import { KeyPicker } from '@fretworks/design';
 import { ACCENT } from '../lib/tool.js';
 
 export default function ChordDetail({ chord, onBack, showDeg, setShowDeg, mastered, onToggleMastered, onEdit }) {
@@ -56,27 +57,11 @@ export default function ChordDetail({ chord, onBack, showDeg, setShowDeg, master
               <div style={{ fontSize: '10px', color: '#888', textTransform: 'uppercase', letterSpacing: '2px' }}>Transpose root</div>
               {transRoot !== null && <button onClick={() => setTransRoot(null)} style={{ fontSize: '10px', color: '#aaa', background: 'transparent', border: '1px solid #2a2840', borderRadius: '6px', padding: '2px 8px', cursor: 'pointer', touchAction: 'manipulation' }}>Reset</button>}
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-              {NOTE_NAMES.map((n, i) => {
-                const isActive = transRoot === null ? i === currentRoot : i === transRoot;
-                const isOriginal = i === currentRoot;
-                const canUse = validRoots.has(i);
-                return (
-                  <button key={i} onClick={() => canUse && setTransRoot(i === currentRoot ? null : i)} disabled={!canUse}
-                    style={{
-                      padding: '5px 8px', borderRadius: '7px', cursor: canUse ? 'pointer' : 'not-allowed', fontSize: '12px', fontWeight: 700,
-                      border: `1px solid ${isActive ? ACCENT : canUse ? '#2a2840' : '#1a1928'}`,
-                      background: isActive ? ACCENT + '22' : 'transparent',
-                      color: isActive ? ACCENT : canUse ? '#888' : '#333',
-                      transition: 'all .15s', minHeight: '32px',
-                      textDecoration: !canUse ? 'line-through' : 'none', opacity: !canUse ? 0.35 : 1,
-                      touchAction: 'manipulation',
-                    }}>
-                    {n}{isOriginal && transRoot !== null ? '*' : ''}
-                  </button>
-                );
-              })}
-            </div>
+            <KeyPicker keys={NOTE_NAMES} label="Transpose root" accent={ACCENT} ink="#082624"
+              value={transRoot === null ? currentRoot : transRoot}
+              onChange={i => setTransRoot(i === currentRoot ? null : i)}
+              isDisabled={i => !validRoots.has(i)}
+              mark={i => (i === currentRoot && transRoot !== null ? '*' : null)} />
             {transRoot !== null && <div style={{ fontSize: '11px', color: ACCENT, marginTop: '6px' }}>Showing {NOTE_NAMES[transRoot]} · fret {displayVoicings[0].sf} &nbsp;<span style={{ color: '#666', fontSize: '10px' }}>* = original root ({NOTE_NAMES[currentRoot]})</span></div>}
             {transRoot === null && <div style={{ fontSize: '10px', color: '#555', marginTop: '5px' }}>Greyed notes cannot be played in this shape</div>}
           </div>
